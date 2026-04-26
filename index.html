@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermodynamics Diagrams Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --green: #00ff9d;
+    --red: #ff4757;
+    --text: #e8eaf6;
+    --muted: #7a8ba8;
+    --gold: #ffd700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(0,212,255,0.05) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255,107,53,0.05) 0%, transparent 50%);
+  }
+
+  .header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    position: relative;
+  }
+
+  .header::after {
+    content: '';
+    display: block;
+    width: 120px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    margin: 16px auto 0;
+    border-radius: 2px;
+  }
+
+  .header h1 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  #stat-current { color: var(--accent); }
+  #stat-correct { color: var(--green); }
+  #stat-wrong { color: var(--red); }
+  #stat-score { color: var(--gold); }
+
+  .quiz-container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 30px 16px 60px;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin-bottom: 30px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 16px;
+    position: relative;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .q-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    margin-left: 10px;
+  }
+
+  .tag-pv { background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+  .tag-tv { background: rgba(255,107,53,0.15); color: var(--accent2); border: 1px solid rgba(255,107,53,0.3); }
+  .tag-pt { background: rgba(0,255,157,0.15); color: var(--green); border: 1px solid rgba(0,255,157,0.3); }
+
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.06);
+    transform: translateX(4px);
+  }
+
+  .option-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(0,255,157,0.08);
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--green);
+    color: #000;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(255,71,87,0.08);
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--red);
+    color: #fff;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-fb {
+    background: rgba(0,255,157,0.08);
+    border: 1px solid rgba(0,255,157,0.3);
+    color: var(--green);
+  }
+
+  .feedback.wrong-fb {
+    background: rgba(255,71,87,0.08);
+    border: 1px solid rgba(255,71,87,0.3);
+    color: #ff8a95;
+  }
+
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 1rem; }
+
+  /* Nav buttons */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #000;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,212,255,0.3); }
+  .btn-primary:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Results screen */
+  .results-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    animation: slideIn 0.4s ease;
+  }
+
+  .results-screen.show { display: block; }
+
+  .results-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 30px;
+    background: radial-gradient(circle, rgba(255,215,0,0.1), transparent);
+    box-shadow: 0 0 40px rgba(255,215,0,0.2);
+  }
+
+  .results-pct {
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: var(--gold);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .results-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .results-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .results-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 30px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .results-grid {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .res-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 28px;
+    min-width: 110px;
+  }
+
+  .res-box-val {
+    font-size: 2rem;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .res-box-lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+  }
+
+  /* Scrollable questions list */
+  #quiz-section { display: block; }
+
+  .all-questions {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Jump nav */
+  .jump-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+
+  .jump-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .jump-btn.answered-correct { background: rgba(0,255,157,0.15); border-color: var(--green); color: var(--green); }
+  .jump-btn.answered-wrong { background: rgba(255,71,87,0.15); border-color: var(--red); color: var(--red); }
+  .jump-btn.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .jump-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Single question view */
+  #current-q-view { display: none; }
+  #current-q-view.active { display: block; }
+
+  .mode-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .mode-btn {
+    padding: 8px 20px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  @media (max-width: 600px) {
+    .question-card { padding: 20px 16px; }
+    .q-text { font-size: 0.95rem; }
+    .option-btn { font-size: 0.88rem; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Thermodynamics Diagrams</h1>
+  <p>P-v &nbsp;|&nbsp; T-v &nbsp;|&nbsp; P-T &nbsp;— 100 Questions</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><span class="stat-value" id="stat-current">0</span><span class="stat-label">Question</span></div>
+  <div class="stat"><span class="stat-value" id="stat-answered">0</span><span class="stat-label">Answered</span></div>
+  <div class="stat"><span class="stat-value" id="stat-correct">0</span><span class="stat-label">Correct</span></div>
+  <div class="stat"><span class="stat-value" id="stat-wrong">0</span><span class="stat-label">Wrong</span></div>
+  <div class="stat"><span class="stat-value" id="stat-score">0%</span><span class="stat-label">Score</span></div>
+</div>
+
+<div class="quiz-container">
+  <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setMode('one')">One at a Time</button>
+    <button class="mode-btn" onclick="setMode('all')">All Questions</button>
+  </div>
+
+  <!-- Single question view -->
+  <div id="current-q-view" class="active">
+    <div class="jump-grid" id="jump-grid"></div>
+    <div id="single-q-container"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="navigate(-1)" id="btn-prev">← Prev</button>
+      <span style="font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--muted)" id="q-counter">1 / 100</span>
+      <button class="btn btn-primary" onclick="navigate(1)" id="btn-next">Next →</button>
+    </div>
+  </div>
+
+  <!-- All questions view -->
+  <div id="all-q-view" style="display:none">
+    <div id="all-q-container"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-screen" id="results-screen">
+    <div class="results-circle">
+      <span class="results-pct" id="res-pct">0%</span>
+      <span class="results-label">Score</span>
+    </div>
+    <div class="results-title" id="res-title">Quiz Complete!</div>
+    <div class="results-sub" id="res-sub"></div>
+    <div class="results-grid">
+      <div class="res-box"><div class="res-box-val" style="color:var(--green)" id="res-correct">0</div><div class="res-box-lbl">Correct</div></div>
+      <div class="res-box"><div class="res-box-val" style="color:var(--red)" id="res-wrong">0</div><div class="res-box-lbl">Wrong</div></div>
+      <div class="res-box"><div class="res-box-val" style="color:var(--accent)" id="res-total">100</div><div class="res-box-lbl">Total</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="resetQuiz()">Retake Quiz</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ===== P-v DIAGRAM =====
+  {tag:"P-v", q:"On a P-v diagram, what happens to the saturation dome as pressure increases toward the critical point?",
+   opts:["The dome widens and flattens","The dome narrows and eventually vanishes at the critical point","The dome remains the same shape","The dome shifts to the right only"],
+   ans:1, exp:"The saturation dome narrows as pressure increases. At the critical point it shrinks to a single point where saturated liquid and saturated vapor become identical."},
+
+  {tag:"P-v", q:"On the P-v diagram, where is the compressed liquid region located?",
+   opts:["To the right of the saturated vapor line","Below the saturation dome","To the left of the saturated liquid line","Inside the saturation dome"],
+   ans:2, exp:"The compressed (subcooled) liquid region is to the LEFT of the saturated liquid line on the P-v diagram."},
+
+  {tag:"P-v", q:"On a P-v diagram, an isothermal process at T < T_cr inside the saturation dome appears as a:",
+   opts:["Diagonal sloping line","Vertical line","Horizontal straight line","Curved hyperbola"],
+   ans:2, exp:"Inside the two-phase region, temperature and pressure are dependent — so an isotherm is also isobaric, appearing as a horizontal line on the P-v diagram."},
+
+  {tag:"P-v", q:"Which region on the P-v diagram is located to the RIGHT of the saturated vapor line?",
+   opts:["Compressed liquid","Saturated mixture","Superheated vapor","Subcooled liquid"],
+   ans:2, exp:"The superheated vapor region lies to the RIGHT of the saturated vapor line on the P-v diagram."},
+
+  {tag:"P-v", q:"On the P-v diagram, what is the specific volume of a saturated liquid-vapor mixture relative to v_f and v_g?",
+   opts:["v < v_f","v > v_g","v_f < v < v_g","v = v_g always"],
+   ans:2, exp:"For a saturated mixture, the average specific volume lies between v_f (saturated liquid) and v_g (saturated vapor)."},
+
+  {tag:"P-v", q:"The critical point on the P-v diagram is located at the:",
+   opts:["Bottom of the saturation dome","Leftmost point of the compressed liquid line","Apex (top) of the saturation dome","Right end of the saturated vapor line"],
+   ans:2, exp:"The critical point sits at the APEX of the saturation dome on the P-v diagram, at P_cr and v_cr."},
+
+  {tag:"P-v", q:"At a pressure above P_cr on the P-v diagram, what happens when temperature is increased at constant pressure?",
+   opts:["A distinct boiling process occurs","No distinct phase change occurs — the substance transitions continuously","The substance immediately becomes solid","Pressure drops to P_cr"],
+   ans:1, exp:"At supercritical pressures (P > P_cr), there is no distinct phase change during an isobaric process. The substance transitions continuously from liquid-like to vapor-like."},
+
+  {tag:"P-v", q:"On a P-v diagram, an isobar (constant pressure line) at P < P_cr shows:",
+   opts:["Only a horizontal section with no phase change","A steep rise, then a flat horizontal section, then a curve rising again","Only a vertical line","A continuous smooth curve with no flat section"],
+   ans:1, exp:"Below the critical pressure, an isobar shows a nearly vertical rise (compressed liquid), a flat horizontal section (phase change), then a rising curve (superheated vapor)."},
+
+  {tag:"P-v", q:"The quality x = 0 on the P-v diagram corresponds to which state?",
+   opts:["Superheated vapor","Saturated vapor","Saturated liquid","Compressed liquid"],
+   ans:2, exp:"Quality x = 0 means all mass is liquid — it corresponds to the SATURATED LIQUID state (left boundary of the dome)."},
+
+  {tag:"P-v", q:"The quality x = 1 on the P-v diagram corresponds to which state?",
+   opts:["Compressed liquid","Saturated liquid","Saturated vapor","Superheated vapor"],
+   ans:2, exp:"Quality x = 1 means all mass is vapor — it corresponds to the SATURATED VAPOR state (right boundary of the dome)."},
+
+  {tag:"P-v", q:"For water, as temperature increases toward T_cr, the latent heat of vaporization (h_fg) on the P-v diagram:",
+   opts:["Increases continuously","Stays constant","Decreases to zero at the critical point","Doubles at the critical point"],
+   ans:2, exp:"h_fg decreases as temperature (and pressure) increase, becoming ZERO at the critical point where liquid and vapor are indistinguishable."},
+
+  {tag:"P-v", q:"On the P-v diagram, which line separates the saturated liquid region from the two-phase (mixture) region?",
+   opts:["Saturated vapor line","Critical point line","Saturated liquid line","Sublimation line"],
+   ans:2, exp:"The SATURATED LIQUID line (left side of the dome) separates the compressed liquid region from the saturated mixture region."},
+
+  {tag:"P-v", q:"The subscript notation 'fg' in thermodynamic tables (e.g., v_fg) represents:",
+   opts:["The value at the critical point","The average of liquid and vapor values","The difference: v_g − v_f","The sum: v_g + v_f"],
+   ans:2, exp:"The subscript 'fg' denotes the DIFFERENCE between the saturated vapor and saturated liquid property values: v_fg = v_g − v_f."},
+
+  {tag:"P-v", q:"A substance at P = 2 MPa has v = v_f at 2 MPa. What is its state on the P-v diagram?",
+   opts:["Superheated vapor","Inside the saturation dome","Saturated liquid","Compressed liquid"],
+   ans:2, exp:"If v exactly equals v_f at the given pressure, the substance is exactly at the SATURATED LIQUID boundary of the dome."},
+
+  {tag:"P-v", q:"On a P-v diagram, two isotherms (T2 > T1) in the superheated vapor region — which one is higher?",
+   opts:["T1 (lower temperature) is higher","T2 (higher temperature) is higher","Both are at the same height","Isotherms don't appear in the superheated region"],
+   ans:1, exp:"In the superheated region, higher temperature isotherms plot HIGHER on the P-v diagram (higher pressure at same specific volume)."},
+
+  {tag:"P-v", q:"The specific volume v_avg of a saturated mixture with quality x is expressed as:",
+   opts:["v_avg = v_f × x","v_avg = v_f + x·v_fg","v_avg = v_g − x·v_f","v_avg = x·v_g"],
+   ans:1, exp:"The correct formula is v_avg = v_f + x·v_fg, where v_fg = v_g − v_f."},
+
+  {tag:"P-v", q:"On the P-v diagram, what does a state point located inside the saturation dome represent?",
+   opts:["Superheated vapor only","Compressed liquid only","A two-phase liquid-vapor mixture","Solid phase"],
+   ans:2, exp:"Any state point INSIDE the saturation dome is in the two-phase (saturated liquid-vapor mixture) region."},
+
+  {tag:"P-v", q:"For a substance that EXPANDS on freezing (like water), how does the P-v diagram differ from substances that contract on freezing?",
+   opts:["No difference at all","The solid region is on the right side","The solid region extends to larger specific volumes at lower pressures","The critical point is lower"],
+   ans:2, exp:"Water expands on freezing, so its solid region extends to LARGER specific volumes on the P-v diagram compared to substances that contract on freezing."},
+
+  {tag:"P-v", q:"In the P-v diagram, the horizontal distance between the saturated liquid and saturated vapor points at constant pressure represents:",
+   opts:["The temperature difference","The enthalpy change","The increase in specific volume during vaporization (v_fg)","The pressure drop during boiling"],
+   ans:2, exp:"The horizontal gap is v_fg = v_g − v_f, representing how much the specific volume increases during the entire phase-change (vaporization) process."},
+
+  {tag:"P-v", q:"On a P-v diagram at constant temperature T < T_cr, as quality increases from 0 to 1, the state point moves:",
+   opts:["Vertically upward","Horizontally to the right along the constant-P line","Diagonally down-right","Vertically downward"],
+   ans:1, exp:"At constant pressure (and temperature, since T_sat = f(P_sat)), increasing quality means more vapor — the state moves HORIZONTALLY RIGHT across the two-phase region."},
+
+  // ===== T-v DIAGRAM =====
+  {tag:"T-v", q:"On a T-v diagram, what type of process is represented by a horizontal line at constant temperature inside the saturation dome?",
+   opts:["Isobaric (constant pressure) process","Isochoric (constant volume) process","Adiabatic process","Isothermal only (not isobaric)"],
+   ans:0, exp:"Inside the saturation dome on the T-v diagram, a horizontal line is an ISOBARIC process — because T and P are interdependent in the two-phase region."},
+
+  {tag:"T-v", q:"On a T-v diagram, the compressed liquid region is characterized by:",
+   opts:["Large specific volumes and high temperatures","Small specific volumes (nearly vertical lines at low v)","Located to the right of saturated vapor line","Horizontal constant-temperature lines"],
+   ans:1, exp:"Compressed liquids have SMALL specific volumes. On the T-v diagram, the compressed liquid region appears as nearly vertical lines on the left side (v changes very little with T)."},
+
+  {tag:"T-v", q:"On the T-v diagram, what happens to isobaric lines (constant pressure) as pressure increases?",
+   opts:["They shift left with longer flat sections","They shift right and upward, with shorter and shorter flat sections","They remain horizontal at all pressures","The flat section gets longer with more pressure"],
+   ans:1, exp:"As pressure increases, isobars shift UP and RIGHT on the T-v diagram, and the flat (two-phase) section SHORTENS, disappearing at P_cr."},
+
+  {tag:"T-v", q:"On the T-v diagram, the temperature of water at the boiling point at P = 1 atm corresponds to approximately:",
+   opts:["20°C","50°C","100°C","150°C"],
+   ans:2, exp:"Water boils at 100°C at 1 atm (standard atmospheric pressure). This is the saturation temperature at 1 atm."},
+
+  {tag:"T-v", q:"On a T-v diagram at P > P_cr, what does the isobar look like?",
+   opts:["It has a long horizontal section indicating phase change","It is a smooth continuous curve with no flat section","It becomes a vertical line","It disappears entirely"],
+   ans:1, exp:"At supercritical pressures, there is no phase change, so the isobar is a SMOOTH CONTINUOUS CURVE — no horizontal flat section exists."},
+
+  {tag:"T-v", q:"State 1 on a T-v diagram is at 20°C and 1 atm for water. This corresponds to:",
+   opts:["Saturated vapor","Saturated liquid","Superheated vapor","Compressed (subcooled) liquid"],
+   ans:3, exp:"Water at 20°C and 1 atm is well below the boiling point (100°C), so it is a COMPRESSED (subcooled) liquid."},
+
+  {tag:"T-v", q:"On the T-v diagram for water at 1 atm, state 5 is water vapor at 300°C. This state is:",
+   opts:["Saturated liquid","Inside the dome","Superheated vapor","Compressed liquid"],
+   ans:2, exp:"At 1 atm, saturation temperature is 100°C. At 300°C (same pressure), T > T_sat, so the state is SUPERHEATED VAPOR."},
+
+  {tag:"T-v", q:"The saturation dome on the T-v diagram peaks at:",
+   opts:["The triple point","The normal boiling point","The critical point","The saturation pressure"],
+   ans:2, exp:"The saturation dome peaks at the CRITICAL POINT (T_cr, v_cr) on the T-v diagram."},
+
+  {tag:"T-v", q:"As heat is added to compressed liquid water at constant pressure on the T-v diagram, the process path moves:",
+   opts:["Only horizontally to the right","Steeply upward (left of dome), then horizontally, then steeply upward again","Only vertically upward","Diagonally upward-left"],
+   ans:1, exp:"The path is: steep rise (compressed liquid heating), horizontal flat (phase change at constant T and P), then rising curve again (superheated vapor heating)."},
+
+  {tag:"T-v", q:"On the T-v diagram, the saturated vapor line (right boundary of the dome) slopes:",
+   opts:["Steeply upward to the right","Upward to the left toward the critical point","Horizontally to the right","Downward to the right"],
+   ans:1, exp:"The saturated vapor line curves UPWARD AND TO THE LEFT toward the critical point as temperature increases (specific volume of saturated vapor decreases with rising pressure)."},
+
+  {tag:"T-v", q:"On the T-v diagram, what does the flat horizontal section of an isobar inside the dome represent physically?",
+   opts:["Sensible heating of vapor","Latent heat absorbed during phase change at constant T and P","Cooling of compressed liquid","Superheating of vapor"],
+   ans:1, exp:"The flat section represents LATENT HEAT absorbed during the phase-change process — temperature stays constant while liquid converts to vapor."},
+
+  {tag:"T-v", q:"For water at T = 374.14°C on the T-v diagram, the saturated liquid and saturated vapor specific volumes are:",
+   opts:["Very different — v_g is much larger","Widely separated","Identical — this is the critical temperature","Zero for both"],
+   ans:2, exp:"At T_cr = 374.14°C (for water), the critical point, v_f = v_g = v_cr. The two phases are IDENTICAL."},
+
+  {tag:"T-v", q:"On the T-v diagram, state 2 (saturated liquid at 100°C, 1 atm) transitions to state 3 (wet mixture). During this transition, which property remains constant?",
+   opts:["Specific volume","Temperature only","Both temperature and pressure","Enthalpy"],
+   ans:2, exp:"In the two-phase (saturation) region, both T and P remain constant during phase change — they are dependent on each other."},
+
+  {tag:"T-v", q:"Two isobars on the T-v diagram: one at P = 1 MPa and one at P = 8 MPa. Which one has a longer flat (two-phase) section?",
+   opts:["P = 8 MPa has a longer flat section","P = 1 MPa has a longer flat section","Both have the same flat section length","Flat sections don't exist on T-v diagrams"],
+   ans:1, exp:"The LOWER pressure isobar (1 MPa) has a longer flat section — the phase change spans a larger range of specific volume at lower pressures."},
+
+  {tag:"T-v", q:"On the T-v diagram, a state point is directly on the saturated vapor line. What is the quality?",
+   opts:["x = 0","x = 0.5","x = 1","Quality is undefined here"],
+   ans:2, exp:"On the saturated vapor line (right boundary), quality x = 1 — all mass is in the vapor phase."},
+
+  {tag:"T-v", q:"In a T-v diagram, the superheated vapor region is characterized by:",
+   opts:["Horizontal isotherms only","Rising curves to the RIGHT of the saturated vapor line","Vertical lines at constant v","Horizontal lines below the saturation dome"],
+   ans:1, exp:"The superheated vapor region is to the RIGHT of the saturated vapor line, with isobars rising upward and to the right."},
+
+  {tag:"T-v", q:"On the T-v diagram, sensible heat is added when the process path is:",
+   opts:["Horizontal (flat) inside the dome","Moving along a slope (non-horizontal) — temperature is changing","Vertical only","Along the saturation dome boundary"],
+   ans:1, exp:"SENSIBLE HEAT changes temperature — so any non-horizontal (sloped) portion of the T-v path represents sensible heating or cooling."},
+
+  {tag:"T-v", q:"Water at 1 atm is heated from 20°C to 300°C at constant pressure. On the T-v diagram, approximately how many different phase regions does this process pass through?",
+   opts:["1 (stays liquid)","2 (liquid and two-phase)","3 (compressed liquid, two-phase mixture, superheated vapor)","4 regions"],
+   ans:2, exp:"The process passes through: compressed liquid (20°C→100°C), two-phase mixture (100°C, phase change), and superheated vapor (100°C→300°C) — THREE regions."},
+
+  {tag:"T-v", q:"On the T-v diagram, as quality increases from 0 to 1 at constant pressure, the state moves:",
+   opts:["Vertically upward","Vertically downward","Horizontally to the right","Diagonally upward"],
+   ans:2, exp:"Inside the dome, at constant P (and T), increasing quality = more vapor = larger specific volume. The state moves HORIZONTALLY TO THE RIGHT."},
+
+  {tag:"T-v", q:"On the T-v diagram for water, the saturation dome is wider (larger v_fg) at:",
+   opts:["High pressures near the critical point","Low pressures (e.g., P = 0.001 MPa)","The critical pressure only","Atmospheric pressure only"],
+   ans:1, exp:"At LOW pressures, v_g is very large (vapor is far less dense), making v_fg = v_g − v_f much larger — the dome is WIDEST at low pressures."},
+
+  // ===== P-T DIAGRAM =====
+  {tag:"P-T", q:"On the P-T (phase) diagram, the vaporization curve separates which two phases?",
+   opts:["Solid and liquid","Solid and vapor","Liquid and vapor","Compressed liquid and superheated vapor"],
+   ans:2, exp:"The VAPORIZATION CURVE on the P-T diagram separates the LIQUID and VAPOR regions."},
+
+  {tag:"P-T", q:"On the P-T diagram, the triple point is defined as:",
+   opts:["The point where only solid and liquid coexist","The point where all three phases (solid, liquid, vapor) coexist in equilibrium","The highest point on the vaporization curve","The point where liquid and vapor become identical"],
+   ans:1, exp:"The TRIPLE POINT is where all three phases — solid, liquid, and vapor — coexist simultaneously in equilibrium."},
+
+  {tag:"P-T", q:"The vaporization curve on the P-T diagram ends at:",
+   opts:["The triple point","The melting curve","The critical point","The sublimation curve"],
+   ans:2, exp:"The vaporization curve ends at the CRITICAL POINT, because above the critical point, no distinction can be made between liquid and vapor."},
+
+  {tag:"P-T", q:"The sublimation curve on the P-T diagram separates which two phases?",
+   opts:["Liquid and vapor","Solid and liquid","Solid and vapor","Liquid and supercritical fluid"],
+   ans:2, exp:"The SUBLIMATION CURVE separates the SOLID and VAPOR regions on the P-T diagram."},
+
+  {tag:"P-T", q:"The melting (fusion) curve on the P-T diagram separates which two phases?",
+   opts:["Liquid and vapor","Solid and vapor","Solid and liquid","All three simultaneously"],
+   ans:2, exp:"The MELTING (FUSION) CURVE separates the SOLID and LIQUID phases on the P-T diagram."},
+
+  {tag:"P-T", q:"For water, the melting curve on the P-T diagram has a negative slope (leans left). This means:",
+   opts:["Increasing pressure raises the melting point of ice","Increasing pressure LOWERS the melting point of ice","Pressure has no effect on melting point","Ice melts only at 0°C regardless of pressure"],
+   ans:1, exp:"Water EXPANDS on freezing. By the Clausius-Clapeyron relation, its melting curve has a negative slope — higher pressure LOWERS the melting (freezing) point."},
+
+  {tag:"P-T", q:"For most substances (which contract on freezing), the melting curve on the P-T diagram has a:",
+   opts:["Negative slope (leans left)","Zero slope (horizontal)","Positive slope (leans right)","Curved parabolic shape"],
+   ans:2, exp:"Most substances contract on freezing — their melting curves slope to the RIGHT (positive slope) on the P-T diagram, meaning higher pressure raises the melting point."},
+
+  {tag:"P-T", q:"On the P-T diagram, what process does crossing the vaporization curve from liquid to vapor region represent?",
+   opts:["Sublimation","Solidification","Vaporization (boiling)","Melting"],
+   ans:2, exp:"Crossing the vaporization curve from the liquid side to the vapor side represents the VAPORIZATION (boiling/evaporation) process."},
+
+  {tag:"P-T", q:"On the P-T diagram, what process does crossing the sublimation curve from solid to vapor represent?",
+   opts:["Melting","Condensation","Deposition","Sublimation"],
+   ans:3, exp:"Crossing the sublimation curve from solid directly to vapor (without melting) is the SUBLIMATION process."},
+
+  {tag:"P-T", q:"At the triple point of water, the pressure is approximately:",
+   opts:["1 atm (101.3 kPa)","100 kPa","0.6117 kPa","10 MPa"],
+   ans:2, exp:"The triple point of water occurs at T ≈ 0.01°C and P ≈ 0.6117 kPa — well below atmospheric pressure."},
+
+  {tag:"P-T", q:"On the P-T diagram, the P-T diagram is called the 'phase diagram' because:",
+   opts:["It only shows pressure and temperature","All three phases are clearly separated by three distinct lines","It was invented by a scientist named Phase","It works only for single-phase substances"],
+   ans:1, exp:"It is called the phase diagram because ALL THREE PHASES are distinctly separated from each other by three boundary lines meeting at the triple point."},
+
+  {tag:"P-T", q:"Which curve on the P-T diagram ends at both the triple point and the critical point?",
+   opts:["Melting curve","Sublimation curve","Vaporization curve","None of them end at both"],
+   ans:2, exp:"The VAPORIZATION CURVE starts at the triple point (lower bound) and ends at the critical point (upper bound)."},
+
+  {tag:"P-T", q:"On the P-T diagram, if a substance is at conditions ABOVE the critical point, it is best described as:",
+   opts:["Saturated vapor","Compressed liquid","Supercritical fluid (no distinct phase)","Superheated solid"],
+   ans:2, exp:"Above the critical point, the substance is a SUPERCRITICAL FLUID — it has properties between liquid and vapor with no distinct phase boundary."},
+
+  {tag:"P-T", q:"The saturation temperature at a given pressure can be read from the P-T diagram as:",
+   opts:["Any point inside a phase region","The temperature at which the point lies on the vaporization curve at that pressure","The critical temperature only","The triple point temperature"],
+   ans:1, exp:"The saturation temperature at a given pressure is the temperature corresponding to that pressure on the VAPORIZATION CURVE."},
+
+  {tag:"P-T", q:"On the P-T diagram, moving along the vaporization curve from the triple point to the critical point means:",
+   opts:["Temperature decreases and pressure increases","Both temperature and saturation pressure INCREASE","Temperature stays constant","Pressure decreases"],
+   ans:1, exp:"Moving along the vaporization curve from the triple point toward the critical point, both temperature and saturation pressure INCREASE continuously."},
+
+  {tag:"P-T", q:"Which statement about the critical point on the P-T diagram is correct?",
+   opts:["It is where all three phases meet","It is the highest point on the sublimation curve","It is where the vaporization curve terminates — liquid and vapor become identical","It is the lowest point on the melting curve"],
+   ans:2, exp:"The CRITICAL POINT is where the vaporization curve ends. At this unique T_cr and P_cr, the distinction between liquid and vapor disappears."},
+
+  {tag:"P-T", q:"The Antoine equation Psat = f(Tsat) is a mathematical description of which curve on the P-T diagram?",
+   opts:["The melting curve","The sublimation curve","The vaporization curve","The entire phase boundary"],
+   ans:2, exp:"The Antoine equation describes the VAPORIZATION CURVE — the relationship between saturation pressure and saturation temperature."},
+
+  {tag:"P-T", q:"On the P-T diagram, if pressure is reduced below the triple point pressure while keeping temperature below T_triple, the substance transitions directly from:",
+   opts:["Liquid to vapor","Solid to liquid","Solid to vapor (sublimation)","Vapor to liquid"],
+   ans:2, exp:"Below the triple point pressure, only solid and vapor phases can exist. Heating the solid causes SUBLIMATION — direct solid-to-vapor transition."},
+
+  {tag:"P-T", q:"Water boils at a lower temperature at high altitudes because:",
+   opts:["Gravity is lower at high altitude","Atmospheric pressure is lower, shifting the boiling point down along the vaporization curve","Air composition changes at altitude","Wind speed increases at altitude"],
+   ans:1, exp:"At higher altitudes, ATMOSPHERIC PRESSURE IS LOWER. On the P-T vaporization curve, lower pressure corresponds to lower saturation temperature — water boils at a lower T."},
+
+  {tag:"P-T", q:"In a pressure cooker, cooking is faster because:",
+   opts:["More steam is produced","The pressure is higher, raising the saturation temperature along the vaporization curve","The volume is smaller","Heat transfer is faster due to metal walls"],
+   ans:1, exp:"A pressure cooker increases pressure ABOVE atmospheric, raising the saturation temperature along the vaporization curve — food cooks at a higher temperature."},
+
+  // ===== MIXED / COMBINED =====
+  {tag:"P-v", q:"A rigid tank contains water at 90°C with both liquid and vapor present. From the P-v diagram, the pressure inside the tank is:",
+   opts:["The critical pressure of water","Greater than 1 atm","The saturation pressure at 90°C (~70.14 kPa)","Zero"],
+   ans:2, exp:"Since liquid and vapor coexist (saturated mixture), the pressure equals the SATURATION PRESSURE at 90°C, which is approximately 70.14 kPa."},
+
+  {tag:"T-v", q:"An isobar at P = 22.09 MPa on the T-v diagram for water peaks at approximately T =:",
+   opts:["100°C","200°C","374.14°C","500°C"],
+   ans:2, exp:"22.09 MPa is the critical pressure for water. The isobar at P_cr just touches the dome apex at T_cr = 374.14°C."},
+
+  {tag:"P-T", q:"On the P-T diagram, which region does air (a mixture of N2 and O2) occupy at normal ambient conditions?",
+   opts:["The liquid region","The solid region","The superheated vapor region","Inside the saturation dome"],
+   ans:2, exp:"At normal temperature and pressure, air is far above its boiling points — it is entirely in the SUPERHEATED VAPOR (gas) region of the P-T diagram."},
+
+  {tag:"P-v", q:"On the P-v diagram, which property is used on the x-axis?",
+   opts:["Temperature T","Pressure P","Specific volume v","Enthalpy h"],
+   ans:2, exp:"The P-v diagram plots PRESSURE (P) on the y-axis and SPECIFIC VOLUME (v) on the x-axis."},
+
+  {tag:"T-v", q:"On the T-v diagram, which property is used on the x-axis?",
+   opts:["Pressure P","Temperature T","Specific volume v","Entropy s"],
+   ans:2, exp:"The T-v diagram plots TEMPERATURE (T) on the y-axis and SPECIFIC VOLUME (v) on the x-axis."},
+
+  {tag:"P-T", q:"On the P-T diagram, which property is used on the x-axis?",
+   opts:["Specific volume v","Pressure P","Temperature T","Enthalpy h"],
+   ans:2, exp:"The P-T diagram plots PRESSURE (P) on the y-axis and TEMPERATURE (T) on the x-axis."},
+
+  {tag:"P-v", q:"For a pure substance, the P-v diagram shows that the saturation dome is bounded on the left by the saturated _____ line and on the right by the saturated _____ line.",
+   opts:["vapor; liquid","liquid; vapor","solid; vapor","liquid; solid"],
+   ans:1, exp:"The LEFT boundary of the saturation dome is the SATURATED LIQUID line (x=0), and the RIGHT boundary is the SATURATED VAPOR line (x=1)."},
+
+  {tag:"T-v", q:"On a T-v diagram, which region has properties that are NOT unique — i.e., where T and P alone cannot fix the state?",
+   opts:["Compressed liquid region","Superheated vapor region","Saturated liquid-vapor mixture region","All regions"],
+   ans:2, exp:"In the SATURATED MIXTURE region, T and P are dependent (T_sat = f(P_sat)). You need an additional property like quality x to fix the state."},
+
+  {tag:"P-T", q:"The P-T diagram is NOT useful for distinguishing states within which region?",
+   opts:["The solid region","The liquid region","The two-phase (saturation) region — it appears as a line, not an area","The vapor region"],
+   ans:2, exp:"On the P-T diagram, the two-phase region COLLAPSES to a LINE (the vaporization curve). You cannot distinguish states inside the dome — quality doesn't appear on a P-T diagram."},
+
+  {tag:"P-v", q:"On the P-v diagram, an isochoric (constant volume) process for a fixed mass of substance appears as:",
+   opts:["A horizontal line","A vertical line","A diagonal curve","A parabola"],
+   ans:1, exp:"Constant volume means constant specific volume (for constant mass). On the P-v diagram, this is a VERTICAL LINE at constant v."},
+
+  {tag:"T-v", q:"On the T-v diagram, an isochoric process appears as:",
+   opts:["A horizontal line","A vertical line at constant v","A curved line","A diagonal"],
+   ans:1, exp:"Constant volume = constant specific v. On the T-v diagram, this plots as a VERTICAL LINE."},
+
+  {tag:"P-v", q:"For a saturated mixture with quality x = 0.5, where does the state point lie on the P-v diagram?",
+   opts:["On the saturated liquid line","On the saturated vapor line","Halfway between v_f and v_g at constant pressure","At the critical point"],
+   ans:2, exp:"x = 0.5 means half liquid, half vapor by mass. The state is MIDWAY between v_f and v_g on the horizontal tie line at constant pressure."},
+
+  {tag:"P-T", q:"If you cool a vapor at constant pressure on the P-T diagram, crossing the vaporization curve means the vapor:",
+   opts:["Sublimates","Condenses to liquid","Freezes directly to solid","Becomes supercritical"],
+   ans:1, exp:"Crossing the vaporization curve from vapor to liquid at constant pressure is CONDENSATION."},
+
+  {tag:"T-v", q:"The flat (horizontal) portion of an isobar on the T-v diagram corresponds to which process?",
+   opts:["Sensible heating","Polytropic expansion","Isothermal AND isobaric phase change (latent heat)","Adiabatic compression"],
+   ans:2, exp:"The flat portion is the phase-change (boiling/condensation) process — both ISOTHERMAL and ISOBARIC — where latent heat is absorbed/released."},
+
+  {tag:"P-v", q:"On the P-v diagram, the area under an isobar from state 1 to state 2 represents:",
+   opts:["The heat transfer","The change in internal energy","The boundary work done (∫P dv)","The enthalpy change"],
+   ans:2, exp:"The area under any process curve on the P-v diagram represents BOUNDARY WORK (∫P dv)."},
+
+  {tag:"P-T", q:"On the P-T diagram, the difference between the critical point and the triple point is:",
+   opts:["The triple point is at higher pressure than the critical point","At the critical point only liquid and vapor are identical; at the triple point all three phases coexist","They are the same point","The critical point is where solid and vapor meet"],
+   ans:1, exp:"CRITICAL POINT: saturated liquid = saturated vapor (two phases identical). TRIPLE POINT: all three phases (solid, liquid, vapor) coexist in equilibrium."},
+
+  {tag:"P-v", q:"On a P-v diagram, what happens to specific volume when a compressed liquid is heated at constant pressure until it becomes superheated vapor?",
+   opts:["Decreases continuously","Remains constant","Increases significantly — especially during phase change","First increases then decreases"],
+   ans:2, exp:"Specific volume INCREASES as the substance goes from compressed liquid to superheated vapor — the increase is especially dramatic during the phase change (v_fg)."},
+
+  {tag:"T-v", q:"On the T-v diagram, the region to the LEFT of the saturation dome (compressed liquid) has nearly vertical isobars because:",
+   opts:["Liquids are incompressible — volume changes very little with temperature","The pressure is zero in this region","Temperature is always constant for liquids","Entropy is zero"],
+   ans:0, exp:"Liquids are nearly INCOMPRESSIBLE — their specific volume changes very little with temperature or pressure, causing the isobars to be nearly vertical on the T-v diagram."},
+
+  {tag:"P-T", q:"Below the triple point pressure on the P-T diagram, which two phases can coexist?",
+   opts:["Solid and liquid","Liquid and vapor","Solid and vapor","All three phases"],
+   ans:2, exp:"Below the triple point pressure, only SOLID and VAPOR can coexist along the sublimation curve. No liquid phase exists at pressures below the triple point."},
+
+  {tag:"P-v", q:"A piston-cylinder device contains saturated water vapor at 50 psia. On the P-v diagram, increasing pressure while keeping temperature constant would move the state:",
+   opts:["Into the compressed liquid region","Into the superheated vapor region","Into the saturation dome (two-phase region)","To the critical point"],
+   ans:2, exp:"At the saturated vapor boundary, increasing pressure at constant T moves the state INTO the saturation dome (quality decreases from 1 toward 0)."},
+
+  {tag:"T-v", q:"On the T-v diagram for water, the line labeled P = 0.001 MPa has its flat (two-phase) section at approximately which temperature?",
+   opts:["100°C","50°C","6.97°C (saturation temperature at 0.001 MPa)","374°C"],
+   ans:2, exp:"The saturation temperature at P = 0.001 MPa (1 kPa) for water is approximately 6.97°C. The flat section of the isobar appears at this temperature."},
+
+  {tag:"P-T", q:"On the P-T diagram, the vaporization curve has a positive slope. This means that:",
+   opts:["As temperature increases, saturation pressure decreases","As temperature increases, saturation pressure also increases","Pressure and temperature are independent on this curve","The slope is always constant (linear)"],
+   ans:1, exp:"The positive slope of the vaporization curve means higher temperature requires higher pressure to maintain the liquid-vapor equilibrium — T_sat and P_sat both increase together."},
+
+  {tag:"P-v", q:"The P-v diagram shows that the minimum specific volume of saturated vapor (v_g) occurs at:",
+   opts:["The triple point","The normal boiling point","The critical point","Atmospheric pressure"],
+   ans:2, exp:"At the CRITICAL POINT, v_g reaches its minimum value (= v_cr = v_f at critical conditions), because the dome closes at the critical point."},
+
+  {tag:"T-v", q:"Why is the T-v diagram more useful than the P-T diagram for showing two-phase states?",
+   opts:["Because it uses temperature on both axes","Because the two-phase region appears as an AREA (the dome) rather than a line","Because it shows entropy","Because it only works for water"],
+   ans:1, exp:"On the T-v diagram, the two-phase region is an AREA (the saturation dome). On the P-T diagram it's just a line. The T-v dome allows quality to be visualized."},
+
+  {tag:"P-T", q:"On the P-T diagram, which phase boundary does DRY ICE (CO2 at -78.5°C, 1 atm) cross when it turns to gas at room conditions?",
+   opts:["Vaporization curve","Melting curve","Sublimation curve","None — it stays in the vapor region"],
+   ans:2, exp:"CO2 at 1 atm sublimates because 1 atm is below CO2's triple point pressure (5.18 atm). Dry ice crosses the SUBLIMATION CURVE directly from solid to vapor."},
+
+  {tag:"P-v", q:"On the P-v diagram, the 'triple line' (where all three phases coexist) appears as:",
+   opts:["A single point","A horizontal line at the triple point pressure","A vertical line at the triple point volume","A curved line"],
+   ans:1, exp:"On the P-v diagram, the triple POINT on the P-T diagram expands into a HORIZONTAL LINE (triple line) at the triple point pressure, spanning from solid to vapor volumes."},
+
+  {tag:"T-v", q:"On the T-v diagram, which state variable is on the horizontal axis?",
+   opts:["Pressure","Entropy","Specific volume","Internal energy"],
+   ans:2, exp:"SPECIFIC VOLUME (v) is on the horizontal (x) axis of the T-v diagram."},
+
+  {tag:"P-T", q:"Refrigerant R-134a changes from liquid to vapor in a refrigerator evaporator. On the P-T diagram, this corresponds to:",
+   opts:["Moving along the melting curve","Crossing the sublimation curve","Moving along the vaporization curve at constant T and P (phase change)","Moving into the supercritical region"],
+   ans:2, exp:"The refrigerant boils at constant temperature and pressure in the evaporator — this is movement ALONG the vaporization curve (phase change at saturation conditions)."},
+
+  {tag:"P-v", q:"On the P-v diagram, increasing quality from x = 0.2 to x = 0.8 at constant pressure, the average specific volume:",
+   opts:["Decreases","Stays the same","Increases","First increases then decreases"],
+   ans:2, exp:"v_avg = v_f + x·v_fg. As x INCREASES from 0.2 to 0.8, v_avg INCREASES (more vapor = larger specific volume)."},
+
+  {tag:"T-v", q:"On the T-v diagram, what does the region to the RIGHT of the saturated vapor line represent?",
+   opts:["Compressed liquid","Saturated mixture","Superheated vapor","Subcooled liquid"],
+   ans:2, exp:"The region to the RIGHT of the saturated vapor line is the SUPERHEATED VAPOR region — vapor at T > T_sat for the given pressure."},
+
+  {tag:"P-T", q:"At the critical point on the P-T diagram, which of the following is TRUE?",
+   opts:["Solid, liquid, and vapor all coexist","The saturated liquid and saturated vapor states have identical properties","Pressure is at its minimum","Temperature is at absolute zero"],
+   ans:1, exp:"At the CRITICAL POINT, the properties of saturated liquid and saturated vapor become IDENTICAL — they are indistinguishable."},
+
+  {tag:"P-v", q:"On the P-v diagram, what does a state point located to the LEFT of the saturated liquid line with v < v_f represent?",
+   opts:["Superheated vapor","Saturated mixture","Compressed (subcooled) liquid","Critical fluid"],
+   ans:2, exp:"A state with v < v_f (to the left of the saturated liquid line) is COMPRESSED (subcooled) LIQUID — it is not about to vaporize."},
+
+  {tag:"T-v", q:"On the T-v diagram at constant pressure, the temperature during phase change is called the:",
+   opts:["Critical temperature","Reduced temperature","Saturation temperature","Sublimation temperature"],
+   ans:2, exp:"The temperature at which phase change occurs at a given pressure is called the SATURATION TEMPERATURE (T_sat)."},
+
+  {tag:"P-T", q:"On the P-T diagram, a process at constant temperature (isothermal) that increases pressure from below to above the vaporization curve starting from vapor represents:",
+   opts:["Sublimation","Condensation (vapor → liquid)","Melting","Vaporization"],
+   ans:1, exp:"Crossing the vaporization curve from vapor to liquid at constant temperature is CONDENSATION."},
+
+  {tag:"P-v", q:"For an ideal gas on the P-v diagram, an isotherm (constant temperature) appears as:",
+   opts:["A horizontal line","A vertical line","A hyperbola (Pv = RT = constant)","A straight diagonal line"],
+   ans:2, exp:"For an ideal gas, Pv = RT. At constant T, this is P = constant/v — a HYPERBOLA on the P-v diagram."},
+
+  {tag:"T-v", q:"On the T-v diagram, as pressure of the isobar approaches zero, the isobar:",
+   opts:["Approaches the critical temperature","The flat (two-phase) section gets shorter","The flat section gets longer and extends to extremely large v values","The isobar disappears"],
+   ans:2, exp:"At very low pressures, the saturation temperature is low and v_g is enormous. The isobar's flat section extends to VERY LARGE specific volumes."},
+
+  {tag:"P-T", q:"The slope of the vaporization curve on the P-T diagram is described by the Clausius-Clapeyron equation. It involves:",
+   opts:["Only pressure and temperature","The latent heat, temperature, and specific volume change during phase change","Only the critical properties","The compressibility factor Z"],
+   ans:1, exp:"The Clausius-Clapeyron equation: dP/dT = h_fg / (T·v_fg). It involves LATENT HEAT (h_fg), temperature, and the specific volume change during vaporization."},
+
+  {tag:"P-v", q:"On the P-v diagram, which line is used to define the reference state for the saturated vapor? (subscript g)",
+   opts:["The left boundary of the saturation dome","The right boundary of the saturation dome","The apex of the saturation dome","A horizontal line at atmospheric pressure"],
+   ans:1, exp:"The RIGHT boundary of the saturation dome is the SATURATED VAPOR LINE — the reference for subscript 'g' properties (v_g, h_g, u_g, s_g)."},
+
+  {tag:"T-v", q:"On the T-v diagram, the enthalpy of vaporization h_fg is related to the:",
+   opts:["Height of the saturation dome","Horizontal width of the flat two-phase section (proportional to v_fg)","Area under the saturation dome","Slope of the saturated liquid line"],
+   ans:1, exp:"h_fg (latent heat of vaporization) is associated with the phase change process. The HORIZONTAL EXTENT of the flat isobar section (v_fg) is geometrically related to it at constant pressure."},
+
+  {tag:"P-T", q:"Which of the following represents a process path that moves ALONG (not across) the vaporization curve on the P-T diagram?",
+   opts:["Isothermal condensation","Isobaric boiling","Slowly heating saturated water in a sealed container (both phases always present)","Throttling of superheated vapor"],
+   ans:2, exp:"Heating a sealed container with both liquid and vapor present keeps both phases in equilibrium — the state moves ALONG the vaporization curve as both T and P increase together."},
+
+  {tag:"P-v", q:"On the P-v diagram for steam, the critical pressure of water is approximately:",
+   opts:["1 MPa","5 MPa","10 MPa","22.09 MPa"],
+   ans:3, exp:"The critical pressure of water is P_cr ≈ 22.09 MPa, as shown on the T-v and P-v diagrams in thermodynamics textbooks."},
+
+  {tag:"T-v", q:"On a T-v diagram, two state points have the same quality x = 0.6, but different pressures. Which has larger specific volume?",
+   opts:["The one at higher pressure (larger v_g)","The one at lower pressure (v_fg is larger at lower P)","They are always equal","It depends on the substance"],
+   ans:1, exp:"At LOWER pressure, v_g is much larger, so v_fg = v_g − v_f is also larger. Since v = v_f + x·v_fg, the state at lower pressure has LARGER specific volume."},
+
+  {tag:"P-T", q:"Ice skating works partly because pressure under the blade slightly lowers the melting point of ice. This is explained by the P-T diagram for water because:",
+   opts:["Water's melting curve has positive slope","Water's melting curve has NEGATIVE slope — increased pressure lowers the melting point","Ice is at the triple point during skating","The sublimation curve is crossed"],
+   ans:1, exp:"Water's melting curve has a NEGATIVE SLOPE on the P-T diagram. Increased pressure under the blade lowers the melting temperature of ice slightly."},
+
+  {tag:"P-v", q:"On the P-v diagram, a state at v > v_g at a given pressure is in which region?",
+   opts:["Compressed liquid","Inside the saturation dome","Superheated vapor","Solid phase"],
+   ans:2, exp:"If v > v_g (greater than saturated vapor specific volume at the given pressure), the state is in the SUPERHEATED VAPOR region."},
+
+  {tag:"T-v", q:"On the T-v diagram, what is the maximum temperature at which a phase change (boiling) can occur for water?",
+   opts:["100°C","200°C","374.14°C (critical temperature)","Above 374.14°C"],
+   ans:2, exp:"The CRITICAL TEMPERATURE T_cr = 374.14°C is the maximum temperature at which liquid-vapor phase change can occur for water. Above this, no boiling exists."},
+
+  {tag:"P-T", q:"On the P-T diagram, a substance is at conditions corresponding to the LIQUID region. To vaporize it at constant temperature (isothermal), you must:",
+   opts:["Increase pressure above the vaporization curve","Decrease pressure to cross the vaporization curve","Increase temperature","Move along the melting curve"],
+   ans:1, exp:"To vaporize a liquid isothermally, you DECREASE PRESSURE until it crosses the vaporization curve from the liquid side to the vapor side."},
+
+  {tag:"P-v", q:"On a P-v diagram, the area enclosed by the saturation dome represents:",
+   opts:["The work done during condensation","The two-phase region where liquid and vapor coexist","The ideal gas region","The solid-vapor region"],
+   ans:1, exp:"The area INSIDE the saturation dome on the P-v diagram is the TWO-PHASE (saturated liquid-vapor mixture) region."},
+
+  {tag:"T-v", q:"The horizontal isobar inside the saturation dome on the T-v diagram is at constant temperature because:",
+   opts:["The substance is being cooled","T and P are not independent in the two-phase region — T_sat = f(P_sat)","Volume is fixed","The substance is an ideal gas"],
+   ans:1, exp:"In the two-phase region, temperature and pressure are DEPENDENT properties: T_sat = f(P_sat). At constant pressure, temperature is also constant during phase change."},
+
+  {tag:"P-T", q:"The triple point of water on the P-T diagram is at approximately:",
+   opts:["0°C and 1 atm","0.01°C and 0.6117 kPa","100°C and 101.3 kPa","374°C and 22.09 MPa"],
+   ans:1, exp:"The triple point of water is at T = 0.01°C and P = 0.6117 kPa — this is where solid ice, liquid water, and water vapor coexist in equilibrium."},
+
+  {tag:"P-v", q:"On the P-v diagram, which curve is located at the BOTTOM of the saturation dome structure when the diagram is extended to include the solid phase?",
+   opts:["The melting line","The triple line (at the triple point pressure)","The critical point","The sublimation curve"],
+   ans:1, exp:"When the P-v diagram is extended to include solid phases, the TRIPLE LINE at the triple point pressure forms the bottom boundary, connecting the solid, liquid, and vapor regions."},
+
+  {tag:"T-v", q:"On the T-v diagram, refrigerant R-134a operating in a refrigeration cycle evaporates and condenses. The evaporation process appears as:",
+   opts:["A diagonal rising line","A horizontal flat line inside the saturation dome (isobaric phase change)","A vertical line","A curve in the superheated region"],
+   ans:1, exp:"Evaporation in a refrigerator is a CONSTANT PRESSURE, CONSTANT TEMPERATURE process — it appears as a HORIZONTAL LINE inside the saturation dome on the T-v diagram."},
+
+  {tag:"P-T", q:"On the P-T diagram, which three curves all meet at the triple point?",
+   opts:["Vaporization, Condensation, and Sublimation","Melting, Vaporization, and Sublimation","Melting, Freezing, and Boiling","Melting, Critical, and Sublimation"],
+   ans:1, exp:"The MELTING CURVE, VAPORIZATION CURVE, and SUBLIMATION CURVE all meet at the TRIPLE POINT on the P-T diagram."},
+
+  {tag:"P-v", q:"A state on the P-v diagram has v_f < v < v_g. The quality x can be calculated as:",
+   opts:["x = v / v_g","x = (v − v_f) / v_fg","x = v_f / v","x = (v_g − v) / v_fg"],
+   ans:1, exp:"Quality formula: x = (v − v_f) / v_fg, where v_fg = v_g − v_f. This gives x = 0 at v = v_f and x = 1 at v = v_g."},
+
+  {tag:"T-v", q:"On the T-v diagram, 'state 4' (saturated vapor at 100°C, 1 atm) has a specific volume of approximately:",
+   opts:["0.001 m³/kg","0.01 m³/kg","1.673 m³/kg","100 m³/kg"],
+   ans:2, exp:"At 100°C and 1 atm, v_g (saturated vapor specific volume) for water ≈ 1.673 m³/kg from steam tables (Table A-4)."},
+
+  {tag:"P-T", q:"A pure substance can be entirely described by two independent intensive properties in single-phase regions. In the two-phase region of the P-T diagram, which statement is true?",
+   opts:["T and P are both independent","T and P are DEPENDENT (only one is needed)","Neither T nor P is useful","Three properties are needed"],
+   ans:1, exp:"In the two-phase region, T and P are DEPENDENT (T_sat = f(P_sat)). Specifying one fixes the other — you need an additional property (like quality x) to fully define the state."},
+
+  {tag:"P-v", q:"On a P-v diagram, an isothermal process for a pure substance that starts in the liquid phase and crosses the saturation dome appears as:",
+   opts:["A smooth continuous hyperbola","A horizontal line followed by a curve","A steep descent, then horizontal, then a hyperbola decreasing","A vertical line"],
+   ans:2, exp:"An isotherm on a P-v diagram: steep descent in liquid region, HORIZONTAL across the two-phase dome, then a hyperbola decreasing in the vapor region."},
+
+  {tag:"T-v", q:"On the T-v diagram, state 1 is at 20°C (compressed liquid) and state 5 is at 300°C (superheated vapor), both at 1 atm. The specific volume change (v5 − v1) is approximately:",
+   opts:["Zero — they are at the same pressure","Negative — vapor is denser","Very large — vapor has much larger specific volume","Exactly 1 m³/kg for all substances"],
+   ans:2, exp:"Superheated vapor has MUCH LARGER specific volume than compressed liquid. The change v5 − v1 is VERY LARGE (for water at 1 atm, v_steam at 300°C ≈ 2.638 m³/kg vs v_liquid ≈ 0.001 m³/kg)."},
+
+  {tag:"P-T", q:"Which diagram is most useful for determining whether a substance is solid, liquid, or vapor at given conditions of T and P?",
+   opts:["P-v diagram","T-v diagram","P-T phase diagram","All are equally useful"],
+   ans:2, exp:"The P-T PHASE DIAGRAM directly shows which phase (solid, liquid, vapor) a substance is in for any combination of temperature and pressure."},
+
+  {tag:"P-v", q:"On the P-v diagram, what does the 'quality' parameter x graphically represent?",
+   opts:["The ratio of the pressure to critical pressure","The normalized horizontal position between v_f and v_g within the saturation dome","The fraction of volume occupied by vapor","The ratio v/v_cr"],
+   ans:1, exp:"Quality x = (v − v_f)/(v_g − v_f) = AB/AC on the P-v diagram — it's the normalized horizontal position between the saturated liquid (A) and saturated vapor (C) states."},
+
+  {tag:"T-v", q:"On the T-v diagram, the phase change occurs at a HIGHER temperature for:",
+   opts:["Lower pressure isobars","Higher pressure isobars (up to T_cr)","The same temperature for all pressures","Zero pressure only"],
+   ans:1, exp:"Higher pressure means higher saturation temperature (T_sat = f(P_sat)). On the T-v diagram, HIGHER PRESSURE ISOBARS have their flat sections at HIGHER TEMPERATURES."},
+
+  {tag:"P-T", q:"On the P-T diagram, a phase boundary line represents conditions where:",
+   opts:["Only one phase exists","Two phases coexist in equilibrium","The substance is superheated","Pressure equals zero"],
+   ans:1, exp:"Any boundary LINE on the P-T diagram represents conditions where TWO PHASES coexist in equilibrium (e.g., vaporization curve: liquid + vapor)."},
+
+  {tag:"P-v", q:"On the P-v diagram for water, the specific volume of saturated liquid at 100°C is approximately:",
+   opts:["1.0 m³/kg","0.1 m³/kg","0.001044 m³/kg","0.00001 m³/kg"],
+   ans:2, exp:"From steam tables (Table A-4) at 100°C, v_f ≈ 0.001044 m³/kg. Liquid water is nearly incompressible with very small specific volume."},
+
+  {tag:"T-v", q:"On a T-v diagram, which of the following is NOT a characteristic of the compressed liquid region?",
+   opts:["Nearly vertical isobars","Small specific volumes","Temperatures below saturation temperature at that pressure","Horizontal isobars"],
+   ans:3, exp:"HORIZONTAL isobars appear inside the saturation dome (two-phase region), NOT in the compressed liquid region. Compressed liquid has nearly vertical isobars."},
+
+  {tag:"P-T", q:"The P-T diagram for CO2 shows its triple point at −56.6°C and 5.18 atm. At 1 atm, cooling CO2 causes it to:",
+   opts:["Melt from solid to liquid","Freeze from liquid to solid","Sublime directly from solid to vapor","Condense from vapor to liquid"],
+   ans:3, exp:"At 1 atm (below the triple point pressure of 5.18 atm), CO2 cannot exist as liquid. Cooling vapor at 1 atm crosses the sublimation curve — CO2 SUBLIMES (vapor → solid) on cooling. Heating solid crosses to vapor directly."},
+
+  {tag:"P-v", q:"On the P-v diagram, which two states have IDENTICAL intensive properties at the critical point?",
+   opts:["Saturated solid and saturated liquid","Superheated vapor and compressed liquid","Saturated liquid and saturated vapor","Solid and vapor"],
+   ans:2, exp:"At the CRITICAL POINT, the SATURATED LIQUID and SATURATED VAPOR have identical properties — v_f = v_g = v_cr, P = P_cr, T = T_cr."},
+
+  {tag:"T-v", q:"Steam tables (Table A-4) are organized by temperature. They list values on which boundaries of the T-v saturation dome?",
+   opts:["Only the left (saturated liquid) boundary","Only the right (saturated vapor) boundary","Both left (v_f, subscript f) and right (v_g, subscript g) boundaries","The critical point only"],
+   ans:2, exp:"Saturated water tables give BOTH v_f (saturated liquid — left boundary) and v_g (saturated vapor — right boundary) at each temperature, plus v_fg = v_g − v_f."},
+
+  {tag:"P-T", q:"On the P-T diagram, at what pressure does the vaporization curve start from the triple point moving to the right?",
+   opts:["Atmospheric pressure","Zero pressure","The triple point pressure","The critical pressure"],
+   ans:2, exp:"The vaporization curve originates from the TRIPLE POINT (triple point pressure and temperature) and ends at the critical point."},
+
+  {tag:"P-v", q:"A rigid tank (constant volume) has water at 20°C. When heated, the state moves vertically on the P-v diagram until it reaches the saturation dome. If v < v_cr, the state enters the dome from:",
+   opts:["The right (saturated vapor) side","The left (saturated liquid) side","The top (critical point)","It cannot enter the dome vertically"],
+   ans:1, exp:"If v < v_cr, the vertical line is to the LEFT of the critical point. Heating increases P until it hits the LEFT side (saturated liquid line) of the dome."},
+
+  {tag:"T-v", q:"At what temperature on the T-v diagram does the saturation dome of water reach its maximum height (highest T)?",
+   opts:["100°C","200°C","374.14°C","1000°C"],
+   ans:2, exp:"The saturation dome peaks at the CRITICAL TEMPERATURE = 374.14°C for water. No phase change is possible above this temperature."},
+
+  {tag:"P-T", q:"On the P-T diagram, is it possible to have water vapor at 10°C?",
+   opts:["No — water must be liquid at 10°C","Yes — at pressures below the saturation pressure at 10°C (~1.228 kPa)","Yes — but only at 1 atm","No — below 100°C water is always liquid"],
+   ans:1, exp:"YES — water vapor CAN exist at 10°C if the pressure is below the saturation pressure at 10°C (≈ 1.228 kPa). This is in the vapor region on the P-T diagram."},
+];
+
+// State
+let currentQ = 0;
+let answered = new Array(100).fill(null); // null, true (correct), false (wrong)
+let mode = 'one';
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>b.classList.toggle('active', (i===0&&m==='one')||(i===1&&m==='all')));
+  if(m==='one'){
+    document.getElementById('current-q-view').style.display='block';
+    document.getElementById('all-q-view').style.display='none';
+    renderSingleQ();
+  } else {
+    document.getElementById('current-q-view').style.display='none';
+    document.getElementById('all-q-view').style.display='block';
+    renderAllQ();
+  }
+}
+
+function renderJumpGrid(){
+  const grid=document.getElementById('jump-grid');
+  grid.innerHTML='';
+  QUESTIONS.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='jump-btn';
+    b.textContent=i+1;
+    if(answered[i]===true) b.classList.add('answered-correct');
+    else if(answered[i]===false) b.classList.add('answered-wrong');
+    if(i===currentQ) b.classList.add('active');
+    b.onclick=()=>{currentQ=i;renderSingleQ();};
+    grid.appendChild(b);
+  });
+}
+
+function renderSingleQ(){
+  const q=QUESTIONS[currentQ];
+  document.getElementById('q-counter').textContent=`${currentQ+1} / 100`;
+  document.getElementById('stat-current').textContent=currentQ+1;
+  
+  const letters=['A','B','C','D'];
+  const isAnswered=answered[currentQ]!==null;
+  const correctIdx=q.ans;
+
+  let optsHtml='';
+  q.opts.forEach((opt,i)=>{
+    let cls='option-btn';
+    if(isAnswered){
+      if(i===correctIdx) cls+=' correct';
+      else if(i===answered[currentQ+'_picked']) cls+=' wrong';
+    }
+    optsHtml+=`<button class="${cls}" onclick="selectAnswer(${currentQ},${i})" ${isAnswered?'disabled':''}>`+
+      `<span class="option-letter">${letters[i]}</span>${opt}</button>`;
+  });
+
+  let feedbackHtml='';
+  if(isAnswered){
+    const wasCorrect=answered[currentQ];
+    feedbackHtml=`<div class="feedback ${wasCorrect?'correct-fb':'wrong-fb'} show">
+      <strong>${wasCorrect?'✓ Correct!':'✗ Incorrect'}</strong>
+      ${wasCorrect?'Well done!':'The correct answer was: <strong>'+q.opts[correctIdx]+'</strong>'}<br><br>
+      <em>${q.exp}</em>
+    </div>`;
+  }
+
+  const tagClass={'P-v':'pv','T-v':'tv','P-T':'pt'}[q.tag];
+  const html=`<div class="question-card">
+    <div>
+      <span class="q-number">Q${currentQ+1} / 100</span>
+      <span class="q-tag tag-${tagClass}">${q.tag}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${optsHtml}</div>
+    ${feedbackHtml}
+  </div>`;
+
+  document.getElementById('single-q-container').innerHTML=html;
+  document.getElementById('btn-prev').disabled=currentQ===0;
+  document.getElementById('btn-next').disabled=currentQ===99;
+  renderJumpGrid();
+  updateStats();
+}
+
+function renderAllQ(){
+  let html='';
+  const letters=['A','B','C','D'];
+  QUESTIONS.forEach((q,qi)=>{
+    const isAnswered=answered[qi]!==null;
+    const correctIdx=q.ans;
+    const tagClass={'P-v':'pv','T-v':'tv','P-T':'pt'}[q.tag];
+
+    let optsHtml='';
+    q.opts.forEach((opt,i)=>{
+      let cls='option-btn';
+      if(isAnswered){
+        if(i===correctIdx) cls+=' correct';
+        else if(i===answered[qi+'_picked']) cls+=' wrong';
+      }
+      optsHtml+=`<button class="${cls}" onclick="selectAnswer(${qi},${i})" ${isAnswered?'disabled':''}>`+
+        `<span class="option-letter">${letters[i]}</span>${opt}</button>`;
+    });
+
+    let feedbackHtml='';
+    if(isAnswered){
+      const wasCorrect=answered[qi];
+      feedbackHtml=`<div class="feedback ${wasCorrect?'correct-fb':'wrong-fb'} show">
+        <strong>${wasCorrect?'✓ Correct!':'✗ Incorrect'}</strong>
+        ${wasCorrect?'Well done!':'Correct: <strong>'+q.opts[correctIdx]+'</strong>'}<br>
+        <em>${q.exp}</em>
+      </div>`;
+    }
+
+    html+=`<div class="question-card" id="qcard-${qi}">
+      <div>
+        <span class="q-number">Q${qi+1} / 100</span>
+        <span class="q-tag tag-${tagClass}">${q.tag}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHtml}</div>
+      ${feedbackHtml}
+    </div>`;
+  });
+  document.getElementById('all-q-container').innerHTML=html;
+  updateStats();
+}
+
+function selectAnswer(qi, chosen){
+  if(answered[qi]!==null) return;
+  const correct=chosen===QUESTIONS[qi].ans;
+  answered[qi]=correct;
+  answered[qi+'_picked']=chosen;
+  
+  if(mode==='one') renderSingleQ();
+  else {
+    // Re-render just the clicked card in all-mode
+    const q=QUESTIONS[qi];
+    const letters=['A','B','C','D'];
+    const tagClass={'P-v':'pv','T-v':'tv','P-T':'pt'}[q.tag];
+    let optsHtml='';
+    q.opts.forEach((opt,i)=>{
+      let cls='option-btn';
+      if(i===q.ans) cls+=' correct';
+      else if(i===chosen&&!correct) cls+=' wrong';
+      optsHtml+=`<button class="${cls}" disabled><span class="option-letter">${letters[i]}</span>${opt}</button>`;
+    });
+    const feedbackHtml=`<div class="feedback ${correct?'correct-fb':'wrong-fb'} show">
+      <strong>${correct?'✓ Correct!':'✗ Incorrect'}</strong>
+      ${correct?'Well done!':'Correct: <strong>'+q.opts[q.ans]+'</strong>'}<br>
+      <em>${q.exp}</em>
+    </div>`;
+    const card=document.getElementById('qcard-'+qi);
+    card.querySelector('.options').innerHTML=optsHtml;
+    const existingFb=card.querySelector('.feedback');
+    if(existingFb) existingFb.remove();
+    card.insertAdjacentHTML('beforeend',feedbackHtml);
+  }
+  updateStats();
+  checkCompletion();
+}
+
+function navigate(dir){
+  currentQ=Math.max(0,Math.min(99,currentQ+dir));
+  renderSingleQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateStats(){
+  const totalAnswered=answered.filter(v=>v!==null&&typeof v==='boolean').length;
+  const correct=answered.filter(v=>v===true).length;
+  const wrong=answered.filter(v=>v===false).length;
+  const score=totalAnswered>0?Math.round(correct/totalAnswered*100):0;
+  
+  document.getElementById('stat-answered').textContent=totalAnswered;
+  document.getElementById('stat-correct').textContent=correct;
+  document.getElementById('stat-wrong').textContent=wrong;
+  document.getElementById('stat-score').textContent=score+'%';
+  document.getElementById('progress-fill').style.width=(totalAnswered)+'%';
+}
+
+function checkCompletion(){
+  const totalAnswered=answered.filter(v=>v!==null&&typeof v==='boolean').length;
+  if(totalAnswered===100){
+    setTimeout(showResults,800);
+  }
+}
+
+function showResults(){
+  const correct=answered.filter(v=>v===true).length;
+  const wrong=answered.filter(v=>v===false).length;
+  const pct=Math.round(correct/100*100);
+  
+  document.getElementById('current-q-view').style.display='none';
+  document.getElementById('all-q-view').style.display='none';
+  const rs=document.getElementById('results-screen');
+  rs.classList.add('show');
+  
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-correct').textContent=correct;
+  document.getElementById('res-wrong').textContent=wrong;
+  document.getElementById('res-total').textContent=100;
+  
+  let title='Quiz Complete!';
+  let sub='';
+  if(pct>=90){ title='🏆 Outstanding!'; sub='Excellent mastery of thermodynamics diagrams!'; }
+  else if(pct>=75){ title='🌟 Great Job!'; sub='Strong understanding of P-v, T-v, and P-T diagrams.'; }
+  else if(pct>=60){ title='👍 Good Effort!'; sub='Review the sections you missed and try again.'; }
+  else { title='📚 Keep Studying!'; sub='Review the lecture slides and retake the quiz.'; }
+  
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-sub').textContent=sub;
+}
+
+function resetQuiz(){
+  currentQ=0;
+  answered=new Array(100).fill(null);
+  document.getElementById('results-screen').classList.remove('show');
+  document.querySelectorAll('.mode-btn')[0].classList.add('active');
+  document.querySelectorAll('.mode-btn')[1].classList.remove('active');
+  mode='one';
+  document.getElementById('current-q-view').style.display='block';
+  document.getElementById('all-q-view').style.display='none';
+  renderSingleQ();
+  updateStats();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Init
+renderSingleQ();
+updateStats();
+</script>
+</body>
+</html>
